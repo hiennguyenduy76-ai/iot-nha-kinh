@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Đăng nhập - Nhà Kính IoT</title>
+  <style>
+    body { font-family: sans-serif; display: flex; height: 100vh; justify-content: center; align-items: center; background: #eef5f0; }
+    .box { background: #fff; padding: 28px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); width: 300px; }
+    input, button { width: 100%; padding: 10px; margin-top: 10px; box-sizing: border-box; border-radius: 6px; border: 1px solid #ccc; }
+    button { background: #1b8a5a; color: #fff; border: none; font-weight: bold; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h3>HỆ THỐNG TƯỚI TIÊU IoT</h3>
+    <input id="email" type="email" placeholder="Email" value="admin@gmail.com">
+    <input id="password" type="password" placeholder="Mật khẩu" value="123456">
+    <button onclick="login()">Đăng nhập</button>
+    <p id="msg" style="color:red; font-size:13px;"></p>
+  </div>
+  <script>
+    async function login() {
+      const res = await fetch("/api/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: document.getElementById("email").value,
+          password: document.getElementById("password").value
+        })
+      });
+      if (res.ok) window.location.href = "/main.html";
+      else document.getElementById("msg").innerText = "Sai tài khoản hoặc mật khẩu!";
+    }
+  </script>
+</body>
+</html>

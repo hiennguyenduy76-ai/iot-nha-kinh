@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Giám Sát & Điều Khiển Nhà Kính</title>
+  <style>
+    body { font-family: sans-serif; background: #f2f7f4; margin: 0; padding: 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 20px; }
+    .card { background: #fff; padding: 16px; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+    .val { font-size: 26px; font-weight: bold; color: #1b8a5a; }
+    .row { display: flex; justify-content: space-between; align-items: center; margin: 8px 0; }
+    input[type="number"] { width: 70px; padding: 4px; }
+    button { padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+    .on { background: #1b8a5a; color: #fff; }
+    .off { background: #ddd; color: #333; }
+  </style>
+</head>
+<body>
+  <h2>GIÁM SÁT & ĐIỀU KHIỂN NHÀ KÍNH <span id="wsStatus" style="font-size:14px; color:gray;">(Đang kết nối...)</span></h2>
+
+  <div class="grid">
+    <div class="card"><div>Nhiệt độ</div><div class="val"><span id="nhietdo">--</span> °C</div></div>
+    <div class="card"><div>Độ ẩm không khí</div><div class="val"><span id="doamkk">--</span> %</div></div>
+    <div class="card"><div>Độ ẩm đất</div><div class="val"><span id="doamdat">--</span> %</div></div>
+    <div class="card"><div>Ánh sáng</div><div class="val"><span id="anhsang">--</span> lux</div></div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Cài đặt ngưỡng (Auto)</h3>
+      <div class="row">Nhiệt độ (°C): <input id="nhietdoDuoi" type="number"> - <input id="nhietdoTren" type="number"></div>
+      <div class="row">Độ ẩm KK (%): <input id="doamkkDuoi" type="number"> - <input id="doamkkTren" type="number"></div>
+      <div class="row">Độ ẩm đất (%): <input id="doamdatDuoi" type="number"> - <input id="doamdatTren" type="number"></div>
+      <div class="row">Ánh sáng (lux): <input id="anhsangDuoi" type="number"> - <input id="anhsangTren" type="number"></div>
+      <button class="on" style="width:100%; margin-top:10px;" onclick="saveThreshold()">Lưu ngưỡng</button>
+    </div>
+
+    <div class="card">
+      <h3>Điều khiển thiết bị</h3>
+      <div class="row"><b>Chế độ:</b> <button id="btnMode" class="on" onclick="toggleMode()">AUTO</button></div>
+      <hr>
+      <div class="row">Bơm tưới: <button id="btn_pump" class="off" onclick="toggleDevice('pump')">OFF</button></div>
+      <div class="row">Đèn chiếu sáng: <button id="btn_light" class="off" onclick="toggleDevice('light')">OFF</button></div>
+      <div class="row">Quạt thông gió: <button id="btn_fan" class="off" onclick="toggleDevice('fan')">OFF</button></div>
+      <div class="row">Màn che: <button id="btn_shade" class="off" onclick="toggleDevice('shade')">OFF</button></div>
+    </div>
+  </div>
+
+  <script src="main.js"></script>
+</body>
+</html>
