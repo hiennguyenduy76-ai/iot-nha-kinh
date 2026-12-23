@@ -5,54 +5,97 @@
   <title>Giám Sát & Điều Khiển Nhà Kính</title>
   <style>
     body {
-  font-family: sans-serif;
-  margin: 0;
-  padding: 20px;
-  min-height: 100vh;
-  background: linear-gradient(rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.6)), url('/bg.jpg') no-repeat center center fixed;
-  background-size: cover;
-}
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; margin-bottom: 20px; }
-    .card { background: linear-gradient(rgba(0, 0, 0, 0.35), rgba(0, 0, 0, 0.35)), url('/bg.jpg') no-repeat center center fixed; }
-    .val { font-size: 26px; font-weight: bold; color: #1b8a5a; }
-    .row { display: flex; justify-content: space-between; align-items: center; margin: 8px 0; }
-    input[type="number"] { width: 70px; padding: 4px; }
-    button { padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+      font-family: sans-serif;
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      background: #e3f9ec;
+      color: #222;
+    }
+    h2 { margin-top: 0; color: #14532d; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+    .card {
+      background: #ffffff;
+      padding: 18px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+    .val { font-size: 28px; font-weight: bold; color: #1b8a5a; margin-top: 6px; }
+    .row { display: flex; justify-content: space-between; align-items: center; margin: 10px 0; }
+    input[type="number"] {
+      width: 75px;
+      padding: 6px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      text-align: center;
+      font-weight: bold;
+    }
+    button {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
     .on { background: #1b8a5a; color: #fff; }
-    .off { background: #ddd; color: #333; }
+    .off { background: #e5e7eb; color: #333; }
+    .btn-save {
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px;
+      background: #1b8a5a;
+      color: #fff;
+    }
   </style>
 </head>
 <body>
   <h2>GIÁM SÁT & ĐIỀU KHIỂN NHÀ KÍNH <span id="wsStatus" style="font-size:14px; color:gray;">(Đang kết nối...)</span></h2>
 
   <div class="grid">
-    <div class="card"><div>Nhiệt độ</div><div class="val"><span id="nhietdo">--</span> °C</div></div>
-    <div class="card"><div>Độ ẩm không khí</div><div class="val"><span id="doamkk">--</span> %</div></div>
-    <div class="card"><div>Độ ẩm đất</div><div class="val"><span id="doamdat">--</span> %</div></div>
-    <div class="card"><div>Ánh sáng</div><div class="val"><span id="anhsang">--</span> lux</div></div>
+    <div class="card"><div>Nhiệt độ (°C)</div><div class="val"><span id="nhietdo">0</span> °C</div></div>
+    <div class="card"><div>Độ ẩm không khí (%)</div><div class="val"><span id="doamkk">0</span> %</div></div>
+    <div class="card"><div>Độ ẩm đất (%)</div><div class="val"><span id="doamdat">0</span> %</div></div>
+    <div class="card"><div>Ánh sáng (lux)</div><div class="val"><span id="anhsang">0</span> lux</div></div>
   </div>
 
   <div class="grid">
     <div class="card">
-      <h3>Cài đặt ngưỡng (Auto)</h3>
-      <div class="row">Nhiệt độ (°C): <input id="nhietdoDuoi" type="number"> - <input id="nhietdoTren" type="number"></div>
-      <div class="row">Độ ẩm KK (%): <input id="doamkkDuoi" type="number"> - <input id="doamkkTren" type="number"></div>
-      <div class="row">Độ ẩm đất (%): <input id="doamdatDuoi" type="number"> - <input id="doamdatTren" type="number"></div>
-      <div class="row">Ánh sáng (lux): <input id="anhsangDuoi" type="number"> - <input id="anhsangTren" type="number"></div>
-      <button class="on" style="width:100%; margin-top:10px;" onclick="saveThreshold()">Lưu ngưỡng</button>
+      <h3>Cài đặt ngưỡng (Setting Values)</h3>
+      <div class="row">
+        <span>Nhiệt độ (°C):</span>
+        <div><input id="nhietdoDuoi" type="number" value="18"> - <input id="nhietdoTren" type="number" value="20"></div>
+      </div>
+      <div class="row">
+        <span>Độ ẩm KK (%):</span>
+        <div><input id="doamkkDuoi" type="number" value="70"> - <input id="doamkkTren" type="number" value="85"></div>
+      </div>
+      <div class="row">
+        <span>Độ ẩm đất (%):</span>
+        <div><input id="doamdatDuoi" type="number" value="70"> - <input id="doamdatTren" type="number" value="85"></div>
+      </div>
+      <div class="row">
+        <span>Ánh sáng (lux):</span>
+        <div><input id="anhsangDuoi" type="number" value="1000"> - <input id="anhsangTren" type="number" value="1500"></div>
+      </div>
+      <button class="btn-save" onclick="saveThreshold()">Lưu ngưỡng</button>
     </div>
 
     <div class="card">
-      <h3>Điều khiển thiết bị</h3>
-      <div class="row"><b>Chế độ:</b> <button id="btnMode" class="on" onclick="toggleMode()">AUTO</button></div>
+      <h3>Điều khiển thiết bị (Device Control)</h3>
+      <div class="row"><span><b>Chế độ:</b></span><button id="btn_mode" class="on" onclick="toggleMode()">AUTO</button></div>
       <hr>
-      <div class="row">Bơm tưới: <button id="btn_pump" class="off" onclick="toggleDevice('pump')">OFF</button></div>
-      <div class="row">Đèn chiếu sáng: <button id="btn_light" class="off" onclick="toggleDevice('light')">OFF</button></div>
-      <div class="row">Quạt thông gió: <button id="btn_fan" class="off" onclick="toggleDevice('fan')">OFF</button></div>
-      <div class="row">Màn che: <button id="btn_shade" class="off" onclick="toggleDevice('shade')">OFF</button></div>
+      <div class="row"><span>Bơm tưới:</span><button id="btn_pump" class="off" onclick="toggleDevice('pump')">OFF</button></div>
+      <div class="row"><span>Đèn chiếu sáng:</span><button id="btn_light" class="off" onclick="toggleDevice('light')">OFF</button></div>
+      <div class="row"><span>Quạt thông gió:</span><button id="btn_fan" class="off" onclick="toggleDevice('fan')">OFF</button></div>
+      <div class="row"><span>Màn che:</span><button id="btn_shade" class="off" onclick="toggleDevice('shade')">OFF</button></div>
     </div>
   </div>
 
-  <script src="main.js"></script>
+  <script src="/main.js"></script>
 </body>
 </html>
