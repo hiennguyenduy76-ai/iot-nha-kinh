@@ -2,99 +2,164 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Giám Sát & Điều Khiển Nhà Kính</title>
   <style>
-    body {
-      font-family: sans-serif;
-      margin: 0;
-      padding: 20px;
-      min-height: 100vh;
-      background: #e3f9ec;
-      color: #222;
+    * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+    body { margin: 0; background: #dff7e8; color: #1f2937; display: flex; min-height: 100vh; }
+
+    /* Thanh thông tin bên trái */
+    .sidebar {
+      width: 260px; background: #ffffff; padding: 24px 18px;
+      box-shadow: 2px 0 12px rgba(0,0,0,0.06);
+      display: flex; flex-direction: column; align-items: center; text-align: center;
     }
-    h2 { margin-top: 0; color: #14532d; }
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 15px;
-      margin-bottom: 20px;
+    .sidebar h3 { color: #15803d; margin: 10px 0 6px; font-size: 16px; }
+    .sidebar .topic { font-weight: bold; font-size: 14px; line-height: 1.4; margin-bottom: 16px; }
+    .sidebar .info { font-size: 13px; text-align: left; width: 100%; line-height: 1.7; color: #374151; }
+    .status-badge {
+      margin-top: 20px; width: 100%; padding: 8px 12px; border-radius: 8px;
+      font-size: 13px; font-weight: bold; background: #fee2e2; color: #b91c1c;
     }
+    .status-badge.online { background: #dcfce7; color: #15803d; }
+
+    /* Khu vực chính bên phải */
+    .main { flex: 1; padding: 20px 24px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .top-bar h2 { margin: 0; color: #14532d; font-size: 20px; }
+
     .card {
-      background: #ffffff;
-      padding: 18px;
-      border-radius: 12px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      background: #ffffff; border-radius: 14px; padding: 18px 20px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.06); margin-bottom: 18px;
     }
-    .val { font-size: 28px; font-weight: bold; color: #1b8a5a; margin-top: 6px; }
-    .row { display: flex; justify-content: space-between; align-items: center; margin: 10px 0; }
+    .card-title { font-weight: bold; font-size: 15px; text-align: center; margin-bottom: 14px; color: #111827; }
+
+    /* 4 ô cảm biến */
+    .sensor-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .sensor-box {
+      background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px;
+      padding: 14px; text-align: center;
+    }
+    .sensor-label { font-size: 13px; color: #4b5563; margin-bottom: 6px; }
+    .sensor-val { font-size: 24px; font-weight: bold; color: #15803d; }
+
+    /* 2 cột dưới: Setting Values & Device Control */
+    .bottom-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; }
+    .setting-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .setting-box {
+      border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; background: #f9fafb;
+    }
+    .setting-box .s-title { font-size: 13px; font-weight: bold; margin-bottom: 8px; text-align: center; }
+    .s-row { display: flex; justify-content: space-between; align-items: center; margin: 6px 0; font-size: 13px; }
     input[type="number"] {
-      width: 75px;
-      padding: 6px;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-      text-align: center;
-      font-weight: bold;
+      width: 72px; padding: 5px; border: 1px solid #cbd5e1; border-radius: 6px;
+      text-align: center; font-weight: bold;
+    }
+
+    /* Nút điều khiển thiết bị */
+    .device-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .dev-item {
+      display: flex; justify-content: space-between; align-items: center;
+      border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; background: #f9fafb;
+      font-size: 13px; font-weight: 600;
     }
     button {
-      padding: 8px 16px;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: bold;
+      padding: 7px 14px; border: none; border-radius: 8px; cursor: pointer;
+      font-weight: bold; transition: 0.2s;
     }
-    .on { background: #1b8a5a; color: #fff; }
-    .off { background: #e5e7eb; color: #333; }
-    .btn-save {
-      width: 100%;
-      margin-top: 10px;
-      padding: 10px;
-      background: #1b8a5a;
-      color: #fff;
-    }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .on { background: #16a34a; color: #fff; }
+    .off { background: #e5e7eb; color: #374151; }
+    .btn-save { width: 100%; margin-top: 14px; padding: 10px; background: #16a34a; color: #fff; font-size: 14px; }
   </style>
 </head>
 <body>
-  <h2>GIÁM SÁT & ĐIỀU KHIỂN NHÀ KÍNH <span id="wsStatus" style="font-size:14px; color:gray;">(Đang kết nối...)</span></h2>
+  <!-- Sidebar thông tin đồ án -->
+  <aside class="sidebar">
+    <h3>ĐỒ ÁN TỐT NGHIỆP</h3>
+    <div class="topic">THIẾT KẾ MÔ HÌNH HỆ THỐNG TƯỚI TIÊU TỰ ĐỘNG</div>
+    <div class="info">
+      <div><b>GVHD:</b> ThS. Nguyễn Phan Thanh</div>
+      <div><b>SVTH:</b> Nguyễn Duy Hiền</div>
+      <div><b>MSSV:</b> 22142301</div>
+    </div>
+    <div id="wsStatus" class="status-badge">● Đang kết nối...</div>
+  </aside>
 
-  <div class="grid">
-    <div class="card"><div>Nhiệt độ (°C)</div><div class="val"><span id="nhietdo">0</span> °C</div></div>
-    <div class="card"><div>Độ ẩm không khí (%)</div><div class="val"><span id="doamkk">0</span> %</div></div>
-    <div class="card"><div>Độ ẩm đất (%)</div><div class="val"><span id="doamdat">0</span> %</div></div>
-    <div class="card"><div>Ánh sáng (lux)</div><div class="val"><span id="anhsang">0</span> lux</div></div>
-  </div>
-
-  <div class="grid">
-    <div class="card">
-      <h3>Cài đặt ngưỡng (Setting Values)</h3>
-      <div class="row">
-        <span>Nhiệt độ (°C):</span>
-        <div><input id="nhietdoDuoi" type="number" value="18"> - <input id="nhietdoTren" type="number" value="20"></div>
+  <!-- Nội dung chính -->
+  <main class="main">
+    <div class="top-bar">
+      <h2>BẢNG ĐIỀU KHIỂN NHÀ KÍNH</h2>
+      <div>
+        <b>Chế độ: </b>
+        <button id="btn_mode" class="on" onclick="toggleMode()">AUTO</button>
       </div>
-      <div class="row">
-        <span>Độ ẩm KK (%):</span>
-        <div><input id="doamkkDuoi" type="number" value="70"> - <input id="doamkkTren" type="number" value="85"></div>
-      </div>
-      <div class="row">
-        <span>Độ ẩm đất (%):</span>
-        <div><input id="doamdatDuoi" type="number" value="70"> - <input id="doamdatTren" type="number" value="85"></div>
-      </div>
-      <div class="row">
-        <span>Ánh sáng (lux):</span>
-        <div><input id="anhsangDuoi" type="number" value="1000"> - <input id="anhsangTren" type="number" value="1500"></div>
-      </div>
-      <button class="btn-save" onclick="saveThreshold()">Lưu ngưỡng</button>
     </div>
 
+    <!-- Hiển thị cảm biến -->
     <div class="card">
-      <h3>Điều khiển thiết bị (Device Control)</h3>
-      <div class="row"><span><b>Chế độ:</b></span><button id="btnMode" class="on" onclick="toggleMode()">AUTO</button></div>
-      <hr>
-      <div class="row"><span>Bơm tưới:</span><button id="btn_pump" class="off" onclick="toggleDevice('pump')">OFF</button></div>
-      <div class="row"><span>Đèn chiếu sáng:</span><button id="btn_light" class="off" onclick="toggleDevice('light')">OFF</button></div>
-      <div class="row"><span>Quạt thông gió:</span><button id="btn_fan" class="off" onclick="toggleDevice('fan')">OFF</button></div>
-      <div class="row"><span>Màn che:</span><button id="btn_shade" class="off" onclick="toggleDevice('shade')">OFF</button></div>
+      <div class="card-title">DISPLAY SENSOR VALUE</div>
+      <div class="sensor-grid">
+        <div class="sensor-box">
+          <div class="sensor-label">Nhiệt độ</div>
+          <div class="sensor-val"><span id="nhietdo">0</span> °C</div>
+        </div>
+        <div class="sensor-box">
+          <div class="sensor-label">Độ ẩm không khí</div>
+          <div class="sensor-val"><span id="doamkk">0</span> %</div>
+        </div>
+        <div class="sensor-box">
+          <div class="sensor-label">Độ ẩm đất</div>
+          <div class="sensor-val"><span id="doamdat">0</span> %</div>
+        </div>
+        <div class="sensor-box">
+          <div class="sensor-label">Cường độ ánh sáng</div>
+          <div class="sensor-val"><span id="anhsang">0</span> lux</div>
+        </div>
+      </div>
     </div>
-  </div>
+
+    <!-- Cài đặt ngưỡng & Điều khiển thiết bị -->
+    <div class="bottom-grid">
+      <div class="card">
+        <div class="card-title">SETTING VALUES</div>
+        <div class="setting-grid">
+          <div class="setting-box">
+            <div class="s-title">Nhiệt độ (°C)</div>
+            <div class="s-row"><span>Ngưỡng trên:</span><input id="nhietdoTren" type="number" value="20"></div>
+            <div class="s-row"><span>Ngưỡng dưới:</span><input id="nhietdoDuoi" type="number" value="18"></div>
+          </div>
+          <div class="setting-box">
+            <div class="s-title">Độ ẩm KK (%)</div>
+            <div class="s-row"><span>Ngưỡng trên:</span><input id="doamkkTren" type="number" value="85"></div>
+            <div class="s-row"><span>Ngưỡng dưới:</span><input id="doamkkDuoi" type="number" value="70"></div>
+          </div>
+          <div class="setting-box">
+            <div class="s-title">Độ ẩm đất (%)</div>
+            <div class="s-row"><span>Ngưỡng trên:</span><input id="doamdatTren" type="number" value="85"></div>
+            <div class="s-row"><span>Ngưỡng dưới:</span><input id="doamdatDuoi" type="number" value="70"></div>
+          </div>
+          <div class="setting-box">
+            <div class="s-title">Ánh sáng (lux)</div>
+            <div class="s-row"><span>Ngưỡng trên:</span><input id="anhsangTren" type="number" value="1500"></div>
+            <div class="s-row"><span>Ngưỡng dưới:</span><input id="anhsangDuoi" type="number" value="1000"></div>
+          </div>
+        </div>
+        <button class="btn-save" onclick="saveThreshold()">Lưu ngưỡng cài đặt</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">DEVICE CONTROL</div>
+        <div class="device-grid">
+          <div class="dev-item"><span>Bơm tưới</span><button id="btn_pump" class="off" onclick="toggleDevice('pump')">OFF</button></div>
+          <div class="dev-item"><span>Phun sương</span><button id="btn_spray" class="off" onclick="toggleDevice('spray')">OFF</button></div>
+          <div class="dev-item"><span>Đèn LED</span><button id="btn_light" class="off" onclick="toggleDevice('light')">OFF</button></div>
+          <div class="dev-item"><span>Quạt hút</span><button id="btn_fan" class="off" onclick="toggleDevice('fan')">OFF</button></div>
+          <div class="dev-item"><span>Màn che</span><button id="btn_shade" class="off" onclick="toggleDevice('shade')">OFF</button></div>
+        </div>
+      </div>
+    </div>
+  </main>
 
   <script src="/main.js"></script>
 </body>
