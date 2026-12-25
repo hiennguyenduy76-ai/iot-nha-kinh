@@ -44,7 +44,7 @@ export default function App() {
   const [isConnected, setIsConnected] = useState(false);
   const [mode, setMode] = useState(0);
   const [sensors, setSensors] = useState({ nhietdo: 0, doamkk: 0, doamdat: 0, anhsang: 0 });
-  const [devices, setDevices] = useState({ pump: 0, spray: 0, light: 0, fan: 0 });
+  const [devices, setDevices] = useState({ pump: 0, light: 0, fan: 0 });
 
   const [plant, setPlant] = useState('strawberry');
   const [stage, setStage] = useState('seedling');
@@ -86,7 +86,6 @@ export default function App() {
           } else if (data.event === 'device' || data.event === 'control') {
             setDevices((prev) => ({
               pump:  data.pump  ?? prev.pump,
-              spray: data.spray ?? prev.spray,
               light: data.light ?? prev.light,
               fan:   data.fan   ?? prev.fan,
             }));
@@ -196,10 +195,9 @@ export default function App() {
   }
 
   const deviceList = [
-    { key: 'pump',  label: 'Bơm tưới (Irrigation)' },
-    { key: 'spray', label: 'Phun sương (Misting)' },
-    { key: 'light', label: 'Đèn chiếu sáng (Light)' },
-    { key: 'fan',   label: 'Quạt thông gió (Fan)' },
+    { key: 'pump',  label: 'Bơm tưới / Phun sương' },
+    { key: 'light', label: 'Đèn LED chiếu sáng' },
+    { key: 'fan',   label: 'Quạt thông gió' },
   ];
 
   return (
@@ -235,7 +233,6 @@ export default function App() {
           </View>
         </View>
 
-        {/* Chọn loại cây, ngày bắt đầu & giai đoạn */}
         <View style={styles.card}>
           <Text style={styles.cardTitle}>TIÊU CHUẨN CÂY & GIAI ĐOẠN</Text>
 
@@ -275,7 +272,6 @@ export default function App() {
           </View>
         </View>
 
-        {/* Ngưỡng cài đặt */}
         <View style={styles.card}>
           <Text style={styles.cardTitle}>SETTING VALUES</Text>
           {[
@@ -296,7 +292,6 @@ export default function App() {
           </TouchableOpacity>
         </View>
 
-        {/* Điều khiển 4 thiết bị */}
         <View style={styles.card}>
           <Text style={styles.cardTitle}>DEVICE CONTROL</Text>
           {deviceList.map((item) => (

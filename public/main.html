@@ -32,9 +32,7 @@
     .top-bar h2 { margin: 0; color: #14532d; font-size: 20px; }
     .mode-box { display: flex; align-items: center; gap: 12px; }
     .mode-label { font-size: 14px; font-weight: bold; color: #374151; }
-    .mode-pill {
-      padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: bold;
-    }
+    .mode-pill { padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: bold; }
     .mode-pill.auto { background: #dcfce7; color: #15803d; }
     .mode-pill.manual { background: #fef3c7; color: #b45309; }
 
@@ -42,9 +40,7 @@
       background: #ffffff; border-radius: 14px; padding: 18px 20px;
       box-shadow: 0 4px 14px rgba(0,0,0,0.06); margin-bottom: 18px;
     }
-    .card-header {
-      display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;
-    }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
     .card-title { font-weight: bold; font-size: 15px; text-align: center; margin-bottom: 14px; color: #111827; }
     .card-header .card-title { margin-bottom: 0; text-align: left; }
 
@@ -83,14 +79,14 @@
       text-align: center; font-weight: bold;
     }
 
-    .device-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .device-grid { display: flex; flex-direction: column; gap: 12px; }
     .dev-item {
       display: flex; justify-content: space-between; align-items: center;
-      border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px; background: #f9fafb;
-      font-size: 14px; font-weight: 600;
+      border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; background: #f9fafb;
+      font-size: 15px; font-weight: 600;
     }
     button {
-      padding: 8px 14px; border: none; border-radius: 8px; cursor: pointer;
+      padding: 8px 16px; border: none; border-radius: 8px; cursor: pointer;
       font-weight: bold; transition: 0.2s;
     }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -114,7 +110,6 @@
   </aside>
 
   <main class="main">
-    <!-- Thanh tiêu đề + Chế độ AUTO / MANUAL nổi bật -->
     <div class="top-bar">
       <h2>BẢNG ĐIỀU KHIỂN NHÀ KÍNH</h2>
       <div class="mode-box">
@@ -124,7 +119,6 @@
       </div>
     </div>
 
-    <!-- 4 ô cảm biến -->
     <div class="card">
       <div class="card-title">DISPLAY SENSOR VALUE</div>
       <div class="sensor-grid">
@@ -147,23 +141,17 @@
       </div>
     </div>
 
-    <!-- Biểu đồ theo thời gian + Nút xuất Excel -->
     <div class="card">
       <div class="card-header">
         <div class="card-title">BIỂU ĐỒ GIÁM SÁT THEO THỜI GIAN</div>
         <button class="btn-excel" onclick="exportExcel()">⬇ Tải dữ liệu Excel (.csv)</button>
       </div>
       <div class="chart-grid">
-        <div class="chart-box">
-          <canvas id="envChart"></canvas>
-        </div>
-        <div class="chart-box">
-          <canvas id="lightChart"></canvas>
-        </div>
+        <div class="chart-box"><canvas id="envChart"></canvas></div>
+        <div class="chart-box"><canvas id="lightChart"></canvas></div>
       </div>
     </div>
 
-    <!-- Cài đặt ngưỡng & Điều khiển thiết bị -->
     <div class="bottom-grid">
       <div class="card">
         <div class="card-title">SETTING VALUES (TIÊU CHUẨN CÂY TRỒNG)</div>
@@ -219,10 +207,9 @@
       <div class="card">
         <div class="card-title">DEVICE CONTROL</div>
         <div class="device-grid">
-          <div class="dev-item"><span>Bơm tưới</span><button id="btn_pump" class="off" onclick="toggleDevice('pump')">OFF</button></div>
-          <div class="dev-item"><span>Phun sương</span><button id="btn_spray" class="off" onclick="toggleDevice('spray')">OFF</button></div>
-          <div class="dev-item"><span>Đèn LED</span><button id="btn_light" class="off" onclick="toggleDevice('light')">OFF</button></div>
-          <div class="dev-item"><span>Quạt hút</span><button id="btn_fan" class="off" onclick="toggleDevice('fan')">OFF</button></div>
+          <div class="dev-item"><span>Bơm tưới / Phun sương</span><button id="btn_pump" class="off" onclick="toggleDevice('pump')">OFF</button></div>
+          <div class="dev-item"><span>Đèn LED chiếu sáng</span><button id="btn_light" class="off" onclick="toggleDevice('light')">OFF</button></div>
+          <div class="dev-item"><span>Quạt thông gió</span><button id="btn_fan" class="off" onclick="toggleDevice('fan')">OFF</button></div>
         </div>
       </div>
     </div>

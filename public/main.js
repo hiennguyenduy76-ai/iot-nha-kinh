@@ -3,11 +3,10 @@ const wsUrl = protocol + location.host;
 let ws;
 
 let currentMode = 0; // 0 = AUTO, 1 = MANUAL
-let devices = { pump: 0, spray: 0, light: 0, fan: 0 };
+let devices = { pump: 0, light: 0, fan: 0 };
 
-// Mảng lưu lịch sử để vẽ biểu đồ và xuất Excel
-const MAX_POINTS = 20; // Số điểm hiển thị trên biểu đồ
-let sensorHistory = []; // Lưu toàn bộ lịch sử phiên chạy để xuất Excel
+const MAX_POINTS = 20;
+let sensorHistory = [];
 
 const PLANT_INDEX = { strawberry: 0, tomato: 1, lettuce: 2 };
 const STAGE_INDEX = { seedling: 0, flowering: 1, fruiting: 2 };
@@ -31,7 +30,7 @@ const PLANT_STAGE_PROFILES = {
   }
 };
 
-// ================= KHỞI TẠO 2 BIỂU ĐỒ (CHART.JS) =================
+// ================= KHỞI TẠO 2 BIỂU ĐỒ =================
 const envChart = new Chart(document.getElementById("envChart"), {
   type: "line",
   data: {
@@ -63,17 +62,12 @@ function pushChartData(s) {
   const soil = Number(s.doamdat ?? 0);
   const lux = Number(s.anhsang ?? 0);
 
-  // Lưu vào mảng lịch sử để xuất Excel
   sensorHistory.push({
     time: new Date().toLocaleString("vi-VN"),
-    nhietdo: t,
-    doamkk: h,
-    doamdat: soil,
-    anhsang: lux,
+    nhietdo: t, doamkk: h, doamdat: soil, anhsang: lux,
     mode: currentMode === 0 ? "AUTO" : "MANUAL"
   });
 
-  // Cập nhật biểu đồ môi trường
   envChart.data.labels.push(timeStr);
   envChart.data.datasets[0].data.push(t);
   envChart.data.datasets[1].data.push(h);
@@ -84,7 +78,6 @@ function pushChartData(s) {
   }
   envChart.update();
 
-  // Cập nhật biểu đồ ánh sáng
   lightChart.data.labels.push(timeStr);
   lightChart.data.datasets[0].data.push(lux);
   if (lightChart.data.labels.length > MAX_POINTS) {
@@ -94,7 +87,6 @@ function pushChartData(s) {
   lightChart.update();
 }
 
-// ================= XUẤT FILE EXCEL (.CSV) =================
 function exportExcel() {
   if (sensorHistory.length === 0) {
     alert("Chưa có dữ liệu cảm biến nào được ghi nhận!");
@@ -104,7 +96,6 @@ function exportExcel() {
   sensorHistory.forEach((row) => {
     csv += `"${row.time}",${row.nhietdo},${row.doamkk},${row.doamdat},${row.anhsang},${row.mode}\n`;
   });
-
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -144,7 +135,7 @@ function connectWS() {
         renderControls();
       }
       if (data.event === "device" || data.event === "control") {
-        ["pump", "spray", "light", "fan"].forEach((d) => {
+        ["pump", "light", "fan"].forEach((d) => {
           if (data[d] !== undefined) devices[d] = data[d];
         });
         renderControls();
@@ -178,7 +169,7 @@ function renderControls() {
     btnMode.className = "off";
   }
 
-  ["pump", "spray", "light", "fan"].forEach((dev) => {
+  ["pump", "light", "fan"].forEach((dev) => {
     const btn = document.getElementById("btn_" + dev);
     btn.innerText = devices[dev] ? "ON" : "OFF";
     btn.className = devices[dev] ? "on" : "off";
