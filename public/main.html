@@ -8,7 +8,6 @@
     * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
     body { margin: 0; background: #dff7e8; color: #1f2937; display: flex; min-height: 100vh; }
 
-    /* Thanh thông tin bên trái */
     .sidebar {
       width: 260px; background: #ffffff; padding: 24px 18px;
       box-shadow: 2px 0 12px rgba(0,0,0,0.06);
@@ -23,7 +22,6 @@
     }
     .status-badge.online { background: #dcfce7; color: #15803d; }
 
-    /* Khu vực chính bên phải */
     .main { flex: 1; padding: 20px 24px; }
     .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
     .top-bar h2 { margin: 0; color: #14532d; font-size: 20px; }
@@ -34,7 +32,6 @@
     }
     .card-title { font-weight: bold; font-size: 15px; text-align: center; margin-bottom: 14px; color: #111827; }
 
-    /* 4 ô cảm biến */
     .sensor-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
     .sensor-box {
       background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px;
@@ -43,12 +40,23 @@
     .sensor-label { font-size: 13px; color: #4b5563; margin-bottom: 6px; }
     .sensor-val { font-size: 24px; font-weight: bold; color: #15803d; }
 
-    /* 2 cột dưới: Setting Values & Device Control */
-    .bottom-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; }
-    .setting-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .setting-box {
-      border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; background: #f9fafb;
+    .bottom-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; }
+    .profile-bar {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;
+      margin-bottom: 12px; background: #f0fdf4; padding: 12px;
+      border-radius: 10px; border: 1px solid #bbf7d0;
     }
+    .profile-bar label { font-size: 12px; font-weight: bold; color: #166534; display: block; margin-bottom: 4px; }
+    .profile-bar select, .profile-bar input[type="date"] {
+      width: 100%; padding: 6px; border: 1px solid #cbd5e1; border-radius: 6px; font-weight: 600;
+    }
+    .age-info {
+      font-size: 13px; color: #15803d; font-weight: 600;
+      text-align: center; margin-bottom: 12px;
+    }
+
+    .setting-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .setting-box { border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; background: #f9fafb; }
     .setting-box .s-title { font-size: 13px; font-weight: bold; margin-bottom: 8px; text-align: center; }
     .s-row { display: flex; justify-content: space-between; align-items: center; margin: 6px 0; font-size: 13px; }
     input[type="number"] {
@@ -56,12 +64,11 @@
       text-align: center; font-weight: bold;
     }
 
-    /* Nút điều khiển thiết bị */
     .device-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .dev-item {
       display: flex; justify-content: space-between; align-items: center;
-      border: 1px solid #e5e7eb; border-radius: 10px; padding: 12px; background: #f9fafb;
-      font-size: 13px; font-weight: 600;
+      border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px; background: #f9fafb;
+      font-size: 14px; font-weight: 600;
     }
     button {
       padding: 7px 14px; border: none; border-radius: 8px; cursor: pointer;
@@ -74,7 +81,6 @@
   </style>
 </head>
 <body>
-  <!-- Sidebar thông tin đồ án -->
   <aside class="sidebar">
     <h3>ĐỒ ÁN TỐT NGHIỆP</h3>
     <div class="topic">THIẾT KẾ MÔ HÌNH HỆ THỐNG TƯỚI TIÊU TỰ ĐỘNG</div>
@@ -86,7 +92,6 @@
     <div id="wsStatus" class="status-badge">● Đang kết nối...</div>
   </aside>
 
-  <!-- Nội dung chính -->
   <main class="main">
     <div class="top-bar">
       <h2>BẢNG ĐIỀU KHIỂN NHÀ KÍNH</h2>
@@ -96,7 +101,6 @@
       </div>
     </div>
 
-    <!-- Hiển thị cảm biến -->
     <div class="card">
       <div class="card-title">DISPLAY SENSOR VALUE</div>
       <div class="sensor-grid">
@@ -119,30 +123,54 @@
       </div>
     </div>
 
-    <!-- Cài đặt ngưỡng & Điều khiển thiết bị -->
     <div class="bottom-grid">
       <div class="card">
-        <div class="card-title">SETTING VALUES</div>
+        <div class="card-title">SETTING VALUES (TIÊU CHUẨN CÂY TRỒNG)</div>
+
+        <div class="profile-bar">
+          <div>
+            <label for="plantProfile">Loại cây:</label>
+            <select id="plantProfile" onchange="applyPlantProfile()">
+              <option value="strawberry">Dâu tây</option>
+              <option value="tomato">Cà chua</option>
+              <option value="lettuce">Rau xà lách</option>
+            </select>
+          </div>
+          <div>
+            <label for="startDate">Ngày bắt đầu:</label>
+            <input id="startDate" type="date" onchange="updateStageByDate()">
+          </div>
+          <div>
+            <label for="plantStage">Giai đoạn:</label>
+            <select id="plantStage" onchange="applyPlantProfile()">
+              <option value="seedling">1. Cây con (0-20d)</option>
+              <option value="flowering">2. Ra hoa (21-45d)</option>
+              <option value="fruiting">3. Tạo quả (>45d)</option>
+            </select>
+          </div>
+        </div>
+        <div id="ageInfo" class="age-info">Tuổi cây: 0 ngày — Giai đoạn: Cây con</div>
+
         <div class="setting-grid">
           <div class="setting-box">
             <div class="s-title">Nhiệt độ (°C)</div>
-            <div class="s-row"><span>Ngưỡng trên:</span><input id="nhietdoTren" type="number" value="20"></div>
-            <div class="s-row"><span>Ngưỡng dưới:</span><input id="nhietdoDuoi" type="number" value="18"></div>
+            <div class="s-row"><span>Ngưỡng trên:</span><input id="nhietdoTren" type="number" value="24"></div>
+            <div class="s-row"><span>Ngưỡng dưới:</span><input id="nhietdoDuoi" type="number" value="20"></div>
           </div>
           <div class="setting-box">
             <div class="s-title">Độ ẩm KK (%)</div>
             <div class="s-row"><span>Ngưỡng trên:</span><input id="doamkkTren" type="number" value="85"></div>
-            <div class="s-row"><span>Ngưỡng dưới:</span><input id="doamkkDuoi" type="number" value="70"></div>
+            <div class="s-row"><span>Ngưỡng dưới:</span><input id="doamkkDuoi" type="number" value="75"></div>
           </div>
           <div class="setting-box">
             <div class="s-title">Độ ẩm đất (%)</div>
             <div class="s-row"><span>Ngưỡng trên:</span><input id="doamdatTren" type="number" value="85"></div>
-            <div class="s-row"><span>Ngưỡng dưới:</span><input id="doamdatDuoi" type="number" value="70"></div>
+            <div class="s-row"><span>Ngưỡng dưới:</span><input id="doamdatDuoi" type="number" value="75"></div>
           </div>
           <div class="setting-box">
             <div class="s-title">Ánh sáng (lux)</div>
-            <div class="s-row"><span>Ngưỡng trên:</span><input id="anhsangTren" type="number" value="1500"></div>
-            <div class="s-row"><span>Ngưỡng dưới:</span><input id="anhsangDuoi" type="number" value="1000"></div>
+            <div class="s-row"><span>Ngưỡng trên:</span><input id="anhsangTren" type="number" value="1200"></div>
+            <div class="s-row"><span>Ngưỡng dưới:</span><input id="anhsangDuoi" type="number" value="800"></div>
           </div>
         </div>
         <button class="btn-save" onclick="saveThreshold()">Lưu ngưỡng cài đặt</button>
@@ -155,7 +183,6 @@
           <div class="dev-item"><span>Phun sương</span><button id="btn_spray" class="off" onclick="toggleDevice('spray')">OFF</button></div>
           <div class="dev-item"><span>Đèn LED</span><button id="btn_light" class="off" onclick="toggleDevice('light')">OFF</button></div>
           <div class="dev-item"><span>Quạt hút</span><button id="btn_fan" class="off" onclick="toggleDevice('fan')">OFF</button></div>
-          <div class="dev-item"><span>Màn che</span><button id="btn_shade" class="off" onclick="toggleDevice('shade')">OFF</button></div>
         </div>
       </div>
     </div>
