@@ -5,6 +5,10 @@ let ws;
 let currentMode = 0; // 0 = AUTO, 1 = MANUAL
 let devices = { pump: 0, spray: 0, light: 0, fan: 0 };
 
+// Mảng lưu lịch sử để vẽ biểu đồ và xuất Excel
+const MAX_POINTS = 20; // Số điểm hiển thị trên biểu đồ
+let sensorHistory = []; // Lưu toàn bộ lịch sử phiên chạy để xuất Excel
+
 const PLANT_INDEX = { strawberry: 0, tomato: 1, lettuce: 2 };
 const STAGE_INDEX = { seedling: 0, flowering: 1, fruiting: 2 };
 const STAGE_LABEL = { seedling: "Cây con", flowering: "Ra hoa", fruiting: "Tạo quả" };
@@ -27,6 +31,90 @@ const PLANT_STAGE_PROFILES = {
   }
 };
 
+// ================= KHỞI TẠO 2 BIỂU ĐỒ (CHART.JS) =================
+const envChart = new Chart(document.getElementById("envChart"), {
+  type: "line",
+  data: {
+    labels: [],
+    datasets: [
+      { label: "Nhiệt độ (°C)", data: [], borderColor: "#ef4444", backgroundColor: "rgba(239,68,68,0.1)", tension: 0.3 },
+      { label: "Độ ẩm KK (%)",  data: [], borderColor: "#3b82f6", backgroundColor: "rgba(59,130,246,0.1)", tension: 0.3 },
+      { label: "Độ ẩm đất (%)", data: [], borderColor: "#16a34a", backgroundColor: "rgba(22,163,74,0.1)", tension: 0.3 }
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false, animation: false }
+});
+
+const lightChart = new Chart(document.getElementById("lightChart"), {
+  type: "line",
+  data: {
+    labels: [],
+    datasets: [
+      { label: "Ánh sáng (lux)", data: [], borderColor: "#f59e0b", backgroundColor: "rgba(245,158,11,0.15)", fill: true, tension: 0.3 }
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false, animation: false }
+});
+
+function pushChartData(s) {
+  const timeStr = new Date().toLocaleTimeString("vi-VN");
+  const t = Number(s.nhietdo ?? 0);
+  const h = Number(s.doamkk ?? 0);
+  const soil = Number(s.doamdat ?? 0);
+  const lux = Number(s.anhsang ?? 0);
+
+  // Lưu vào mảng lịch sử để xuất Excel
+  sensorHistory.push({
+    time: new Date().toLocaleString("vi-VN"),
+    nhietdo: t,
+    doamkk: h,
+    doamdat: soil,
+    anhsang: lux,
+    mode: currentMode === 0 ? "AUTO" : "MANUAL"
+  });
+
+  // Cập nhật biểu đồ môi trường
+  envChart.data.labels.push(timeStr);
+  envChart.data.datasets[0].data.push(t);
+  envChart.data.datasets[1].data.push(h);
+  envChart.data.datasets[2].data.push(soil);
+  if (envChart.data.labels.length > MAX_POINTS) {
+    envChart.data.labels.shift();
+    envChart.data.datasets.forEach(ds => ds.data.shift());
+  }
+  envChart.update();
+
+  // Cập nhật biểu đồ ánh sáng
+  lightChart.data.labels.push(timeStr);
+  lightChart.data.datasets[0].data.push(lux);
+  if (lightChart.data.labels.length > MAX_POINTS) {
+    lightChart.data.labels.shift();
+    lightChart.data.datasets[0].data.shift();
+  }
+  lightChart.update();
+}
+
+// ================= XUẤT FILE EXCEL (.CSV) =================
+function exportExcel() {
+  if (sensorHistory.length === 0) {
+    alert("Chưa có dữ liệu cảm biến nào được ghi nhận!");
+    return;
+  }
+  let csv = "\uFEFFThời gian,Nhiệt độ (°C),Độ ẩm không khí (%),Độ ẩm đất (%),Ánh sáng (lux),Chế độ\n";
+  sensorHistory.forEach((row) => {
+    csv += `"${row.time}",${row.nhietdo},${row.doamkk},${row.doamdat},${row.anhsang},${row.mode}\n`;
+  });
+
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `du-lieu-nha-kinh-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+// ================= KẾT NỐI WEBSOCKET =================
 function connectWS() {
   ws = new WebSocket(wsUrl);
 
@@ -47,7 +135,10 @@ function connectWS() {
   ws.onmessage = (e) => {
     try {
       const data = JSON.parse(e.data);
-      if (data.event === "sensor") updateSensorUI(data);
+      if (data.event === "sensor") {
+        updateSensorUI(data);
+        pushChartData(data);
+      }
       if (data.event === "mode") {
         currentMode = data.mode;
         renderControls();
@@ -72,9 +163,20 @@ function updateSensorUI(s) {
 }
 
 function renderControls() {
+  const modeBadge = document.getElementById("modeBadge");
   const btnMode = document.getElementById("btn_mode");
-  btnMode.innerText = currentMode === 0 ? "AUTO" : "MANUAL";
-  btnMode.className = currentMode === 0 ? "on" : "off";
+
+  if (currentMode === 0) {
+    modeBadge.innerText = "AUTO (Tự động)";
+    modeBadge.className = "mode-pill auto";
+    btnMode.innerText = "Chuyển sang MANUAL";
+    btnMode.className = "on";
+  } else {
+    modeBadge.innerText = "MANUAL (Thủ công)";
+    modeBadge.className = "mode-pill manual";
+    btnMode.innerText = "Chuyển sang AUTO";
+    btnMode.className = "off";
+  }
 
   ["pump", "spray", "light", "fan"].forEach((dev) => {
     const btn = document.getElementById("btn_" + dev);
@@ -150,7 +252,6 @@ function saveThreshold(showAlert = true) {
   if (showAlert) alert("Đã lưu ngưỡng cài đặt!");
 }
 
-// Mặc định ngày bắt đầu là hôm nay
 document.getElementById("startDate").valueAsDate = new Date();
 renderControls();
 connectWS();
