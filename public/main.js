@@ -66,9 +66,6 @@ const lightChart = new Chart(document.getElementById("lightChart"), {
   },
   options: chartOptions
 });
-  },
-  options: { responsive: true, maintainAspectRatio: false, animation: false }
-});
 
 function pushChartData(s) {
   const timeStr = new Date().toLocaleTimeString("vi-VN");
