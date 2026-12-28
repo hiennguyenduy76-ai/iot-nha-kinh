@@ -30,42 +30,50 @@ const PLANT_STAGE_PROFILES = {
   }
 };
 
-// ================= KHỞI TẠO 2 BIỂU ĐỒ =================
-const chartOptions = {
-  responsive: true,
-  maintainAspectRatio: false,
-  animation: false,
-  scales: {
-    y: {
-      beginAtZero: false,
-      grace: "10%"
+// ================= KHỞI TẠO 4 BIỂU ĐỒ RIÊNG BIỆT =================
+function createSensorChart(canvasId, label, borderColor, bgColor) {
+  return new Chart(document.getElementById(canvasId), {
+    type: "line",
+    data: {
+      labels: [],
+      datasets: [{
+        label: label,
+        data: [],
+        borderColor: borderColor,
+        backgroundColor: bgColor,
+        fill: true,
+        tension: 0.35,
+        pointRadius: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      scales: {
+        y: {
+          beginAtZero: false,
+          grace: "15%"
+        }
+      }
     }
+  });
+}
+
+const tempChart  = createSensorChart("tempChart",  "Nhiệt độ (°C)",    "#ef4444", "rgba(239,68,68,0.12)");
+const humChart   = createSensorChart("humChart",   "Độ ẩm KK (%)",     "#3b82f6", "rgba(59,130,246,0.12)");
+const soilChart  = createSensorChart("soilChart",  "Độ ẩm đất (%)",    "#16a34a", "rgba(22,163,74,0.12)");
+const lightChart = createSensorChart("lightChart", "Ánh sáng (lux)",   "#f59e0b", "rgba(245,158,11,0.15)");
+
+function appendToChart(chart, label, value) {
+  chart.data.labels.push(label);
+  chart.data.datasets[0].data.push(value);
+  if (chart.data.labels.length > MAX_POINTS) {
+    chart.data.labels.shift();
+    chart.data.datasets[0].data.shift();
   }
-};
-
-const envChart = new Chart(document.getElementById("envChart"), {
-  type: "line",
-  data: {
-    labels: [],
-    datasets: [
-      { label: "Nhiệt độ (°C)", data: [], borderColor: "#ef4444", backgroundColor: "rgba(239,68,68,0.1)", tension: 0.3 },
-      { label: "Độ ẩm KK (%)",  data: [], borderColor: "#3b82f6", backgroundColor: "rgba(59,130,246,0.1)", tension: 0.3 },
-      { label: "Độ ẩm đất (%)", data: [], borderColor: "#16a34a", backgroundColor: "rgba(22,163,74,0.1)", tension: 0.3 }
-    ]
-  },
-  options: chartOptions
-});
-
-const lightChart = new Chart(document.getElementById("lightChart"), {
-  type: "line",
-  data: {
-    labels: [],
-    datasets: [
-      { label: "Ánh sáng (lux)", data: [], borderColor: "#f59e0b", backgroundColor: "rgba(245,158,11,0.15)", fill: true, tension: 0.3 }
-    ]
-  },
-  options: chartOptions
-});
+  chart.update();
+}
 
 function pushChartData(s) {
   const timeStr = new Date().toLocaleTimeString("vi-VN");
@@ -80,23 +88,10 @@ function pushChartData(s) {
     mode: currentMode === 0 ? "AUTO" : "MANUAL"
   });
 
-  envChart.data.labels.push(timeStr);
-  envChart.data.datasets[0].data.push(t);
-  envChart.data.datasets[1].data.push(h);
-  envChart.data.datasets[2].data.push(soil);
-  if (envChart.data.labels.length > MAX_POINTS) {
-    envChart.data.labels.shift();
-    envChart.data.datasets.forEach(ds => ds.data.shift());
-  }
-  envChart.update();
-
-  lightChart.data.labels.push(timeStr);
-  lightChart.data.datasets[0].data.push(lux);
-  if (lightChart.data.labels.length > MAX_POINTS) {
-    lightChart.data.labels.shift();
-    lightChart.data.datasets[0].data.shift();
-  }
-  lightChart.update();
+  appendToChart(tempChart,  timeStr, t);
+  appendToChart(humChart,   timeStr, h);
+  appendToChart(soilChart,  timeStr, soil);
+  appendToChart(lightChart, timeStr, lux);
 }
 
 function exportExcel() {
