@@ -5,7 +5,7 @@ let ws;
 let currentMode = 0; // 0 = AUTO, 1 = MANUAL
 let devices = { pump: 0, light: 0, fan: 0 };
 
-const MAX_POINTS = 20;
+const MAX_POINTS = 50;
 let sensorHistory = [];
 
 const PLANT_INDEX = { strawberry: 0, tomato: 1, lettuce: 2 };
@@ -31,6 +31,18 @@ const PLANT_STAGE_PROFILES = {
 };
 
 // ================= KHỞI TẠO 2 BIỂU ĐỒ =================
+const chartOptions = {
+  responsive: true,
+  maintainAspectRatio: false,
+  animation: false,
+  scales: {
+    y: {
+      beginAtZero: false,
+      grace: "10%"
+    }
+  }
+};
+
 const envChart = new Chart(document.getElementById("envChart"), {
   type: "line",
   data: {
@@ -41,7 +53,7 @@ const envChart = new Chart(document.getElementById("envChart"), {
       { label: "Độ ẩm đất (%)", data: [], borderColor: "#16a34a", backgroundColor: "rgba(22,163,74,0.1)", tension: 0.3 }
     ]
   },
-  options: { responsive: true, maintainAspectRatio: false, animation: false }
+  options: chartOptions
 });
 
 const lightChart = new Chart(document.getElementById("lightChart"), {
@@ -51,6 +63,9 @@ const lightChart = new Chart(document.getElementById("lightChart"), {
     datasets: [
       { label: "Ánh sáng (lux)", data: [], borderColor: "#f59e0b", backgroundColor: "rgba(245,158,11,0.15)", fill: true, tension: 0.3 }
     ]
+  },
+  options: chartOptions
+});
   },
   options: { responsive: true, maintainAspectRatio: false, animation: false }
 });
