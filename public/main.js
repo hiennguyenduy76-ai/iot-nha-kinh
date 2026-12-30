@@ -8,72 +8,64 @@ let devices = { pump: 0, light: 0, fan: 0 };
 const MAX_POINTS = 50;
 let sensorHistory = [];
 
-const PLANT_INDEX = { strawberry: 0, tomato: 1, lettuce: 2 };
+const PLANT_INDEX = { caixanh: 0, cucumber: 1, tomato: 2 };
 const STAGE_INDEX = { seedling: 0, flowering: 1, fruiting: 2 };
-const STAGE_LABEL = { seedling: "Cây con", flowering: "Ra hoa", fruiting: "Tạo quả" };
+const STAGE_LABEL = { seedling: "Cây con", flowering: "Phát triển", fruiting: "Thu hoạch" };
 
 const PLANT_STAGE_PROFILES = {
-  strawberry: {
-    seedling:  { nhietdoDuoi: 20, nhietdoTren: 24, doamkkDuoi: 75, doamkkTren: 85, doamdatDuoi: 75, doamdatTren: 85, anhsangDuoi: 800,  anhsangTren: 1200 },
-    flowering: { nhietdoDuoi: 18, nhietdoTren: 22, doamkkDuoi: 65, doamkkTren: 75, doamdatDuoi: 70, doamdatTren: 80, anhsangDuoi: 1200, anhsangTren: 1600 },
-    fruiting:  { nhietdoDuoi: 16, nhietdoTren: 20, doamkkDuoi: 60, doamkkTren: 70, doamdatDuoi: 65, doamdatTren: 75, anhsangDuoi: 1400, anhsangTren: 1800 }
+  caixanh: {
+    seedling:  { nhietdoDuoi: 20, nhietdoTren: 26, doamkkDuoi: 75, doamkkTren: 85, doamdatDuoi: 75, doamdatTren: 85, anhsangDuoi: 600,  anhsangTren: 1000 },
+    flowering: { nhietdoDuoi: 18, nhietdoTren: 25, doamkkDuoi: 70, doamkkTren: 80, doamdatDuoi: 70, doamdatTren: 80, anhsangDuoi: 800,  anhsangTren: 1300 },
+    fruiting:  { nhietdoDuoi: 18, nhietdoTren: 24, doamkkDuoi: 65, doamkkTren: 75, doamdatDuoi: 65, doamdatTren: 75, anhsangDuoi: 1000, anhsangTren: 1500 }
+  },
+  cucumber: {
+    seedling:  { nhietdoDuoi: 22, nhietdoTren: 28, doamkkDuoi: 75, doamkkTren: 85, doamdatDuoi: 70, doamdatTren: 80, anhsangDuoi: 800,  anhsangTren: 1300 },
+    flowering: { nhietdoDuoi: 22, nhietdoTren: 30, doamkkDuoi: 70, doamkkTren: 80, doamdatDuoi: 70, doamdatTren: 85, anhsangDuoi: 1200, anhsangTren: 1800 },
+    fruiting:  { nhietdoDuoi: 20, nhietdoTren: 28, doamkkDuoi: 65, doamkkTren: 75, doamdatDuoi: 70, doamdatTren: 80, anhsangDuoi: 1500, anhsangTren: 2200 }
   },
   tomato: {
     seedling:  { nhietdoDuoi: 22, nhietdoTren: 28, doamkkDuoi: 70, doamkkTren: 80, doamdatDuoi: 70, doamdatTren: 80, anhsangDuoi: 1000, anhsangTren: 1500 },
     flowering: { nhietdoDuoi: 20, nhietdoTren: 26, doamkkDuoi: 60, doamkkTren: 70, doamdatDuoi: 65, doamdatTren: 75, anhsangDuoi: 1500, anhsangTren: 2200 },
     fruiting:  { nhietdoDuoi: 20, nhietdoTren: 25, doamkkDuoi: 55, doamkkTren: 65, doamdatDuoi: 60, doamdatTren: 75, anhsangDuoi: 1800, anhsangTren: 2500 }
-  },
-  lettuce: {
-    seedling:  { nhietdoDuoi: 18, nhietdoTren: 24, doamkkDuoi: 70, doamkkTren: 85, doamdatDuoi: 70, doamdatTren: 85, anhsangDuoi: 600,  anhsangTren: 1000 },
-    flowering: { nhietdoDuoi: 18, nhietdoTren: 25, doamkkDuoi: 65, doamkkTren: 80, doamdatDuoi: 65, doamdatTren: 80, anhsangDuoi: 800,  anhsangTren: 1200 },
-    fruiting:  { nhietdoDuoi: 16, nhietdoTren: 22, doamkkDuoi: 60, doamkkTren: 75, doamdatDuoi: 60, doamdatTren: 75, anhsangDuoi: 1000, anhsangTren: 1400 }
   }
 };
 
-// ================= KHỞI TẠO 4 BIỂU ĐỒ RIÊNG BIỆT =================
-function createSensorChart(canvasId, label, borderColor, bgColor) {
-  return new Chart(document.getElementById(canvasId), {
-    type: "line",
-    data: {
-      labels: [],
-      datasets: [{
-        label: label,
-        data: [],
-        borderColor: borderColor,
-        backgroundColor: bgColor,
-        fill: true,
-        tension: 0.35,
-        pointRadius: 2
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      animation: false,
-      scales: {
-        y: {
-          beginAtZero: false,
-          grace: "15%"
-        }
-      }
+const chartOptions = {
+  responsive: true,
+  maintainAspectRatio: false,
+  animation: false,
+  scales: {
+    y: {
+      beginAtZero: false,
+      grace: "10%"
     }
-  });
-}
-
-const tempChart  = createSensorChart("tempChart",  "Nhiệt độ (°C)",    "#ef4444", "rgba(239,68,68,0.12)");
-const humChart   = createSensorChart("humChart",   "Độ ẩm KK (%)",     "#3b82f6", "rgba(59,130,246,0.12)");
-const soilChart  = createSensorChart("soilChart",  "Độ ẩm đất (%)",    "#16a34a", "rgba(22,163,74,0.12)");
-const lightChart = createSensorChart("lightChart", "Ánh sáng (lux)",   "#f59e0b", "rgba(245,158,11,0.15)");
-
-function appendToChart(chart, label, value) {
-  chart.data.labels.push(label);
-  chart.data.datasets[0].data.push(value);
-  if (chart.data.labels.length > MAX_POINTS) {
-    chart.data.labels.shift();
-    chart.data.datasets[0].data.shift();
   }
-  chart.update();
-}
+};
+
+// ================= KHỞI TẠO 2 BIỂU ĐỒ =================
+const envChart = new Chart(document.getElementById("envChart"), {
+  type: "line",
+  data: {
+    labels: [],
+    datasets: [
+      { label: "Nhiệt độ (°C)", data: [], borderColor: "#ef4444", backgroundColor: "rgba(239,68,68,0.1)", tension: 0.3 },
+      { label: "Độ ẩm KK (%)",  data: [], borderColor: "#3b82f6", backgroundColor: "rgba(59,130,246,0.1)", tension: 0.3 },
+      { label: "Độ ẩm đất (%)", data: [], borderColor: "#16a34a", backgroundColor: "rgba(22,163,74,0.1)", tension: 0.3 }
+    ]
+  },
+  options: chartOptions
+});
+
+const lightChart = new Chart(document.getElementById("lightChart"), {
+  type: "line",
+  data: {
+    labels: [],
+    datasets: [
+      { label: "Ánh sáng (lux)", data: [], borderColor: "#f59e0b", backgroundColor: "rgba(245,158,11,0.15)", fill: true, tension: 0.3 }
+    ]
+  },
+  options: chartOptions
+});
 
 function pushChartData(s) {
   const timeStr = new Date().toLocaleTimeString("vi-VN");
@@ -88,10 +80,23 @@ function pushChartData(s) {
     mode: currentMode === 0 ? "AUTO" : "MANUAL"
   });
 
-  appendToChart(tempChart,  timeStr, t);
-  appendToChart(humChart,   timeStr, h);
-  appendToChart(soilChart,  timeStr, soil);
-  appendToChart(lightChart, timeStr, lux);
+  envChart.data.labels.push(timeStr);
+  envChart.data.datasets[0].data.push(t);
+  envChart.data.datasets[1].data.push(h);
+  envChart.data.datasets[2].data.push(soil);
+  if (envChart.data.labels.length > MAX_POINTS) {
+    envChart.data.labels.shift();
+    envChart.data.datasets.forEach(ds => ds.data.shift());
+  }
+  envChart.update();
+
+  lightChart.data.labels.push(timeStr);
+  lightChart.data.datasets[0].data.push(lux);
+  if (lightChart.data.labels.length > MAX_POINTS) {
+    lightChart.data.labels.shift();
+    lightChart.data.datasets[0].data.shift();
+  }
+  lightChart.update();
 }
 
 function exportExcel() {

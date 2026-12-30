@@ -52,10 +52,10 @@
     .sensor-label { font-size: 13px; color: #4b5563; margin-bottom: 6px; }
     .sensor-val { font-size: 24px; font-weight: bold; color: #15803d; }
 
-    .chart-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .chart-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
     .chart-box {
       background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px;
-      padding: 12px; height: 230px; position: relative;
+      padding: 12px; height: 260px; position: relative;
     }
 
     .bottom-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; }
@@ -161,9 +161,7 @@
         <button class="btn-excel" onclick="exportExcel()">⬇ Tải dữ liệu Excel (.csv)</button>
       </div>
       <div class="chart-grid">
-        <div class="chart-box"><canvas id="tempChart"></canvas></div>
-        <div class="chart-box"><canvas id="humChart"></canvas></div>
-        <div class="chart-box"><canvas id="soilChart"></canvas></div>
+        <div class="chart-box"><canvas id="envChart"></canvas></div>
         <div class="chart-box"><canvas id="lightChart"></canvas></div>
       </div>
     </div>
@@ -175,9 +173,9 @@
           <div>
             <label for="plantProfile">Loại cây:</label>
             <select id="plantProfile" onchange="applyPlantProfile()">
-              <option value="strawberry">Dâu tây</option>
+              <option value="caixanh">Cải xanh</option>
+              <option value="cucumber">Dưa leo</option>
               <option value="tomato">Cà chua</option>
-              <option value="lettuce">Rau xà lách</option>
             </select>
           </div>
           <div>
@@ -188,8 +186,8 @@
             <label for="plantStage">Giai đoạn:</label>
             <select id="plantStage" onchange="applyPlantProfile()">
               <option value="seedling">1. Cây con (0-20d)</option>
-              <option value="flowering">2. Ra hoa (21-45d)</option>
-              <option value="fruiting">3. Tạo quả (>45d)</option>
+              <option value="flowering">2. Phát triển (21-45d)</option>
+              <option value="fruiting">3. Thu hoạch (>45d)</option>
             </select>
           </div>
         </div>
@@ -198,7 +196,7 @@
         <div class="setting-grid">
           <div class="setting-box">
             <div class="s-title">Nhiệt độ (°C)</div>
-            <div class="s-row"><span>Ngưỡng trên:</span><input id="nhietdoTren" type="number" value="24"></div>
+            <div class="s-row"><span>Ngưỡng trên:</span><input id="nhietdoTren" type="number" value="26"></div>
             <div class="s-row"><span>Ngưỡng dưới:</span><input id="nhietdoDuoi" type="number" value="20"></div>
           </div>
           <div class="setting-box">
@@ -213,8 +211,8 @@
           </div>
           <div class="setting-box">
             <div class="s-title">Ánh sáng (lux)</div>
-            <div class="s-row"><span>Ngưỡng trên:</span><input id="anhsangTren" type="number" value="1200"></div>
-            <div class="s-row"><span>Ngưỡng dưới:</span><input id="anhsangDuoi" type="number" value="800"></div>
+            <div class="s-row"><span>Ngưỡng trên:</span><input id="anhsangTren" type="number" value="1000"></div>
+            <div class="s-row"><span>Ngưỡng dưới:</span><input id="anhsangDuoi" type="number" value="600"></div>
           </div>
         </div>
         <button class="btn-save" onclick="saveThreshold()">Lưu ngưỡng cài đặt</button>

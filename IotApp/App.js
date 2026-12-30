@@ -1,38 +1,47 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   SafeAreaView, ScrollView, View, Text, TextInput,
-  TouchableOpacity, Switch, Alert, StyleSheet, StatusBar
+  TouchableOpacity, Switch, Alert, StyleSheet, StatusBar, Dimensions
 } from 'react-native';
+import { LineChart } from 'react-native-chart-kit';
 
 const WS_URL = 'wss://iot-nha-kinh.onrender.com';
+const SCREEN_WIDTH = Dimensions.get('window').width;
 
 const PLANTS = [
-  { key: 'strawberry', label: 'Dâu tây', idx: 0 },
-  { key: 'tomato',     label: 'Cà chua', idx: 1 },
-  { key: 'lettuce',    label: 'Xà lách', idx: 2 },
+  { key: 'caixanh',  label: 'Cải xanh', idx: 0 },
+  { key: 'cucumber', label: 'Dưa leo',  idx: 1 },
+  { key: 'tomato',   label: 'Cà chua',  idx: 2 },
 ];
 
 const STAGES = [
-  { key: 'seedling',  label: 'Cây con', idx: 0 },
-  { key: 'flowering', label: 'Ra hoa',  idx: 1 },
-  { key: 'fruiting',  label: 'Tạo quả', idx: 2 },
+  { key: 'seedling',  label: 'Cây con',    idx: 0 },
+  { key: 'flowering', label: 'Phát triển', idx: 1 },
+  { key: 'fruiting',  label: 'Thu hoạch',  idx: 2 },
+];
+
+const CHART_TABS = [
+  { key: 'nhietdo', label: 'Nhiệt độ', unit: '°C',  color: 'rgba(239, 68, 68, 1)' },
+  { key: 'doamkk',  label: 'Ẩm KK',    unit: '%',   color: 'rgba(59, 130, 246, 1)' },
+  { key: 'doamdat', label: 'Ẩm đất',   unit: '%',   color: 'rgba(22, 163, 74, 1)' },
+  { key: 'anhsang', label: 'Ánh sáng', unit: 'lux', color: 'rgba(245, 158, 11, 1)' },
 ];
 
 const PROFILES = {
-  strawberry: {
-    seedling:  { nhietdoDuoi: '20', nhietdoTren: '24', doamkkDuoi: '75', doamkkTren: '85', doamdatDuoi: '75', doamdatTren: '85', anhsangDuoi: '800',  anhsangTren: '1200' },
-    flowering: { nhietdoDuoi: '18', nhietdoTren: '22', doamkkDuoi: '65', doamkkTren: '75', doamdatDuoi: '70', doamdatTren: '80', anhsangDuoi: '1200', anhsangTren: '1600' },
-    fruiting:  { nhietdoDuoi: '16', nhietdoTren: '20', doamkkDuoi: '60', doamkkTren: '70', doamdatDuoi: '65', doamdatTren: '75', anhsangDuoi: '1400', anhsangTren: '1800' }
+  caixanh: {
+    seedling:  { nhietdoDuoi: '20', nhietdoTren: '26', doamkkDuoi: '75', doamkkTren: '85', doamdatDuoi: '75', doamdatTren: '85', anhsangDuoi: '600',  anhsangTren: '1000' },
+    flowering: { nhietdoDuoi: '18', nhietdoTren: '25', doamkkDuoi: '70', doamkkTren: '80', doamdatDuoi: '70', doamdatTren: '80', anhsangDuoi: '800',  anhsangTren: '1300' },
+    fruiting:  { nhietdoDuoi: '18', nhietdoTren: '24', doamkkDuoi: '65', doamkkTren: '75', doamdatDuoi: '65', doamdatTren: '75', anhsangDuoi: '1000', anhsangTren: '1500' }
+  },
+  cucumber: {
+    seedling:  { nhietdoDuoi: '22', nhietdoTren: '28', doamkkDuoi: '75', doamkkTren: '85', doamdatDuoi: '70', doamdatTren: '80', anhsangDuoi: '800',  anhsangTren: '1300' },
+    flowering: { nhietdoDuoi: '22', nhietdoTren: '30', doamkkDuoi: '70', doamkkTren: '80', doamdatDuoi: '70', doamdatTren: '85', anhsangDuoi: '1200', anhsangTren: '1800' },
+    fruiting:  { nhietdoDuoi: '20', nhietdoTren: '28', doamkkDuoi: '65', doamkkTren: '75', doamdatDuoi: '70', doamdatTren: '80', anhsangDuoi: '1500', anhsangTren: '2200' }
   },
   tomato: {
     seedling:  { nhietdoDuoi: '22', nhietdoTren: '28', doamkkDuoi: '70', doamkkTren: '80', doamdatDuoi: '70', doamdatTren: '80', anhsangDuoi: '1000', anhsangTren: '1500' },
     flowering: { nhietdoDuoi: '20', nhietdoTren: '26', doamkkDuoi: '60', doamkkTren: '70', doamdatDuoi: '65', doamdatTren: '75', anhsangDuoi: '1500', anhsangTren: '2200' },
     fruiting:  { nhietdoDuoi: '20', nhietdoTren: '25', doamkkDuoi: '55', doamkkTren: '65', doamdatDuoi: '60', doamdatTren: '75', anhsangDuoi: '1800', anhsangTren: '2500' }
-  },
-  lettuce: {
-    seedling:  { nhietdoDuoi: '18', nhietdoTren: '24', doamkkDuoi: '70', doamkkTren: '85', doamdatDuoi: '70', doamdatTren: '85', anhsangDuoi: '600',  anhsangTren: '1000' },
-    flowering: { nhietdoDuoi: '18', nhietdoTren: '25', doamkkDuoi: '65', doamkkTren: '80', doamdatDuoi: '65', doamdatTren: '80', anhsangDuoi: '800',  anhsangTren: '1200' },
-    fruiting:  { nhietdoDuoi: '16', nhietdoTren: '22', doamkkDuoi: '60', doamkkTren: '75', doamdatDuoi: '60', doamdatTren: '75', anhsangDuoi: '1000', anhsangTren: '1400' }
   }
 };
 
@@ -46,11 +55,20 @@ export default function App() {
   const [sensors, setSensors] = useState({ nhietdo: 0, doamkk: 0, doamdat: 0, anhsang: 0 });
   const [devices, setDevices] = useState({ pump: 0, light: 0, fan: 0 });
 
-  const [plant, setPlant] = useState('strawberry');
+  const [activeChart, setActiveChart] = useState('nhietdo');
+  const [history, setHistory] = useState({
+    labels: [],
+    nhietdo: [],
+    doamkk: [],
+    doamdat: [],
+    anhsang: [],
+  });
+
+  const [plant, setPlant] = useState('caixanh');
   const [stage, setStage] = useState('seedling');
   const [startDate, setStartDate] = useState(new Date().toISOString().slice(0, 10));
   const [ageDays, setAgeDays] = useState(0);
-  const [th, setTh] = useState(PROFILES.strawberry.seedling);
+  const [th, setTh] = useState(PROFILES.caixanh.seedling);
 
   const wsRef = useRef(null);
   const reconnectTimer = useRef(null);
@@ -75,12 +93,22 @@ export default function App() {
         try {
           const data = JSON.parse(e.data);
           if (data.event === 'sensor') {
-            setSensors({
-              nhietdo: data.nhietdo ?? 0,
-              doamkk:  data.doamkk  ?? 0,
-              doamdat: data.doamdat ?? 0,
-              anhsang: data.anhsang ?? 0,
-            });
+            const t = Number(data.nhietdo ?? 0);
+            const h = Number(data.doamkk ?? 0);
+            const s = Number(data.doamdat ?? 0);
+            const l = Number(data.anhsang ?? 0);
+
+            setSensors({ nhietdo: t, doamkk: h, doamdat: s, anhsang: l });
+
+            const now = new Date();
+            const label = `${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+            setHistory((prev) => ({
+              labels:  [...prev.labels, label].slice(-8),
+              nhietdo: [...prev.nhietdo, t].slice(-8),
+              doamkk:  [...prev.doamkk, h].slice(-8),
+              doamdat: [...prev.doamdat, s].slice(-8),
+              anhsang: [...prev.anhsang, l].slice(-8),
+            }));
           } else if (data.event === 'mode' && data.mode !== undefined) {
             setMode(data.mode);
           } else if (data.event === 'device' || data.event === 'control') {
@@ -200,6 +228,8 @@ export default function App() {
     { key: 'fan',   label: 'Quạt thông gió' },
   ];
 
+  const currentTab = CHART_TABS.find((t) => t.key === activeChart);
+
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" />
@@ -231,6 +261,47 @@ export default function App() {
             <View style={styles.sensorBox}><Text style={styles.smallLabel}>Độ ẩm đất</Text><Text style={styles.sensorVal}>{sensors.doamdat} %</Text></View>
             <View style={styles.sensorBox}><Text style={styles.smallLabel}>Ánh sáng</Text><Text style={styles.sensorVal}>{sensors.anhsang} lux</Text></View>
           </View>
+        </View>
+
+        <View style={styles.card}>
+          <Text style={styles.cardTitle}>BIỂU ĐỒ THEO THỜI GIAN ({currentTab.label.toUpperCase()})</Text>
+          <View style={styles.chipRow}>
+            {CHART_TABS.map((t) => (
+              <TouchableOpacity
+                key={t.key}
+                style={[styles.chip, activeChart === t.key && styles.chipActive]}
+                onPress={() => setActiveChart(t.key)}
+              >
+                <Text style={[styles.chipText, activeChart === t.key && styles.chipTextActive]}>{t.label}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+
+          {history.labels.length > 0 ? (
+            <LineChart
+              data={{
+                labels: history.labels,
+                datasets: [{ data: history[activeChart] }],
+              }}
+              width={SCREEN_WIDTH - 60}
+              height={200}
+              yAxisSuffix={` ${currentTab.unit}`}
+              fromZero={false}
+              bezier
+              chartConfig={{
+                backgroundColor: '#ffffff',
+                backgroundGradientFrom: '#f9fafb',
+                backgroundGradientTo: '#f9fafb',
+                decimalPlaces: 1,
+                color: () => currentTab.color,
+                labelColor: () => '#374151',
+                propsForDots: { r: '4', strokeWidth: '1', stroke: '#ffffff' },
+              }}
+              style={{ marginTop: 12, borderRadius: 10 }}
+            />
+          ) : (
+            <Text style={styles.waitingText}>Đang chờ dữ liệu cảm biến từ ESP32...</Text>
+          )}
         </View>
 
         <View style={styles.card}>
@@ -340,10 +411,11 @@ const styles = StyleSheet.create({
   sensorBox: { width: '48%', backgroundColor: '#f9fafb', borderRadius: 10, padding: 12, marginBottom: 10, alignItems: 'center', borderWidth: 1, borderColor: '#e5e7eb' },
   sensorVal: { fontSize: 20, fontWeight: 'bold', color: '#15803d', marginTop: 4 },
   chipRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 6 },
-  chip: { flex: 1, paddingVertical: 8, marginHorizontal: 3, borderRadius: 8, backgroundColor: '#f3f4f6', alignItems: 'center', borderWidth: 1, borderColor: '#d1d5db' },
+  chip: { flex: 1, paddingVertical: 8, marginHorizontal: 2, borderRadius: 8, backgroundColor: '#f3f4f6', alignItems: 'center', borderWidth: 1, borderColor: '#d1d5db' },
   chipActive: { backgroundColor: '#16a34a', borderColor: '#15803d' },
-  chipText: { fontSize: 12, fontWeight: 'bold', color: '#374151' },
+  chipText: { fontSize: 11, fontWeight: 'bold', color: '#374151' },
   chipTextActive: { color: '#fff' },
+  waitingText: { textAlign: 'center', color: '#6b7280', marginTop: 16, marginBottom: 8, fontStyle: 'italic' },
   dateRow: { flexDirection: 'row', alignItems: 'center', marginTop: 6 },
   dateInput: { flex: 1, borderWidth: 1, borderColor: '#d1d5db', borderRadius: 8, padding: 8, backgroundColor: '#f9fafb', fontWeight: 'bold', marginRight: 8 },
   calcBtn: { backgroundColor: '#15803d', paddingHorizontal: 14, paddingVertical: 10, borderRadius: 8 },
